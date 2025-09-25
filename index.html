@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Application Form</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #4A69E2;
+            --primary-hover: #3b55b5;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --border-color: #dee2e6;
+            --background-color: #f8f9fa;
+            --form-background: #ffffff;
+            --font-family: 'Inter', sans-serif;
+            --text-color: #212529;
+            --label-color: #6c757d;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .form-container {
+            display: flex;
+            max-width: 1000px;
+            width: 100%;
+            min-height: 700px;
+            background: var(--form-background);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        /* --- Sidebar Progress --- */
+        .form-sidebar {
+            background-color: #fDFDFD;
+            padding: 40px;
+            width: 300px;
+            border-right: 1px solid var(--border-color);
+        }
+        .form-sidebar h2 { font-weight: 600; margin-bottom: 40px; }
+        .progress-steps { list-style: none; }
+        .progress-steps li { display: flex; align-items: center; margin-bottom: 30px; opacity: 0.5; transition: opacity 0.4s ease; position: relative; }
+        .progress-steps li:not(:last-child)::before { content: ''; position: absolute; left: 17px; top: 40px; height: calc(100% - 30px); width: 2px; background-color: var(--border-color); }
+        .progress-steps li.active { opacity: 1; }
+        .progress-steps .step-number { width: 35px; height: 35px; flex-shrink: 0; border-radius: 50%; background-color: #e9ecef; color: var(--label-color); display: grid; place-items: center; font-weight: 600; margin-right: 15px; transition: all 0.4s ease; z-index: 2; }
+        .progress-steps li.active .step-number { background-color: var(--primary-color); color: #fff; }
+        .progress-steps .step-label h3 { font-size: 1em; font-weight: 600; margin-bottom: 2px; }
+        .progress-steps .step-label p { font-size: 0.85em; color: var(--label-color); }
+
+        /* --- Main Form Content --- */
+        .form-content { padding: 40px 50px; width: 100%; position: relative; overflow: hidden; }
+        .form-section { opacity: 0; visibility: hidden; position: absolute; top: 40px; left: 50px; width: calc(100% - 100px); transition: opacity 0.4s ease, transform 0.4s ease; transform: translateY(20px); }
+        .form-section.active { opacity: 1; visibility: visible; position: relative; transform: translateY(0); left: 0; width: 100%; }
+        legend { font-size: 1.8em; font-weight: 600; margin-bottom: 30px; }
+
+        /* --- Floating Label Inputs --- */
+        .form-group { position: relative; margin-bottom: 30px; }
+        .form-group input, .form-group textarea, .select-wrapper select { width: 100%; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 1em; transition: border-color 0.3s; }
+        .form-group label { position: absolute; top: 15px; left: 15px; color: var(--label-color); pointer-events: none; transition: all 0.3s ease; background-color: var(--form-background); padding: 0 5px; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary-color); }
+        .form-group input:focus + label, .form-group input:not(:placeholder-shown) + label,
+        .form-group textarea:focus + label, .form-group textarea:not(:placeholder-shown) + label { top: -10px; left: 10px; font-size: 0.8em; color: var(--primary-color); }
+        
+        /* --- Error State --- */
+        .is-invalid { border-color: var(--danger-color) !important; }
+        .is-invalid + label { color: var(--danger-color) !important; }
+
+        /* --- Custom Selects --- */
+        .select-wrapper { position: relative; }
+        .select-wrapper::after { content: '\f078'; font-family: "Font Awesome 6 Free"; font-weight: 900; position: absolute; top: 50%; right: 15px; transform: translateY(-50%); pointer-events: none; color: var(--label-color); }
+        .select-wrapper select { appearance: none; -webkit-appearance: none; background-color: #fff; cursor: pointer; }
+        .select-wrapper select:focus { outline: none; border-color: var(--primary-color); }
+        .select-wrapper .static-label, .multi-select-label { display: block; font-size: 0.8em; color: var(--label-color); background-color: var(--form-background); padding: 0 5px; position: absolute; top: -10px; left: 10px; z-index: 1; }
+        .select-wrapper select.is-invalid ~ .static-label { color: var(--danger-color) !important; }
+
+        /* --- Tag-Based Multi-Select --- */
+        .multi-select-container { position: relative; }
+        .multi-select-input { display: flex; flex-wrap: wrap; align-items: center; padding: 7px; border: 1px solid var(--border-color); border-radius: 8px; cursor: text; min-height: 51px; }
+        .multi-select-input:focus-within { border-color: var(--primary-color); }
+        .multi-select-input.is-invalid { border-color: var(--danger-color) !important; }
+        .tag { display: flex; align-items: center; background-color: var(--primary-color); color: white; padding: 5px 10px; border-radius: 5px; margin: 3px; font-size: 0.9em; }
+        .tag .remove-tag { margin-left: 8px; cursor: pointer; }
+        .multi-select-dropdown { position: absolute; top: 105%; left: 0; width: 100%; background: #fff; border-radius: 8px; border: 1px solid #e0e0e0; box-shadow: var(--shadow); z-index: 10; max-height: 200px; overflow-y: auto; display: none; }
+        .multi-select-dropdown.active { display: block; }
+        .multi-select-dropdown .item { padding: 10px 15px; cursor: pointer; }
+        .multi-select-dropdown .item:hover, .multi-select-dropdown .item.selected { background-color: #f0f0f0; }
+
+        /* --- Buttons & Navigation --- */
+        .navigation-buttons { display: flex; justify-content: space-between; margin-top: 40px; }
+        .nav-btn { padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-size: 1em; font-weight: 500; transition: all 0.3s ease; }
+        .nav-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 15px rgba(0, 0, 0, 0.1); }
+        .next-btn, .submit-btn { background-color: var(--primary-color); color: white; }
+        .prev-btn { background-color: #6c757d; color: white; }
+
+        @keyframes scaleIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        #thankYouMessage { text-align: center; display: none; animation: scaleIn 0.5s ease-out; }
+        #thankYouMessage .icon { font-size: 5em; color: var(--success-color); }
+
+        /* --- MOBILE RESPONSIVENESS --- */
+        @media (max-width: 992px) {
+            body { padding: 15px; }
+            .form-container { flex-direction: column; min-height: 0; }
+            .form-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); padding: 25px; }
+            .form-sidebar h2 { display: none; }
+            .progress-steps { display: flex; justify-content: space-around; }
+            .progress-steps li { margin-bottom: 0; flex-direction: column; align-items: center; }
+            .progress-steps li::before { display: none; }
+            .progress-steps li .step-label { display: none; }
+            .form-content { padding: 30px 25px; }
+            legend { font-size: 1.5em; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <aside class="form-sidebar">
+            <h2>Application</h2>
+            <ul class="progress-steps">
+                <li class="active" data-step="1"><div class="step-number">1</div><div class="step-label"><h3>Personal Info</h3><p>Your basic details</p></div></li>
+                <li data-step="2"><div class="step-number">2</div><div class="step-label"><h3>Academics</h3><p>Your interests</p></div></li>
+                <li data-step="3"><div class="step-number">3</div><div class="step-label"><h3>Preferences</h3><p>University choices</p></div></li>
+                <li data-step="4"><div class="step-number">4</div><div class="step-label"><h3>Start Plan</h3><p>Your timeline</p></div></li>
+                <li data-step="5"><div class="step-number">5</div><div class="step-label"><h3>Finalize</h3><p>Last questions</p></div></li>
+            </ul>
+        </aside>
+
+        <main class="form-content">
+            <form id="multiStepForm" novalidate>
+                <!-- Section 1: Student Information -->
+                <div class="form-section active" id="section-1">
+                    <legend>Personal Information</legend>
+                    <div class="form-group"><input type="text" id="fullName" name="full_name" placeholder=" " required><label for="fullName">Full Name</label></div>
+                    <div class="form-group"><input type="email" id="email" name="email" placeholder=" " required><label for="email">Email Address</label></div>
+                    <div class="form-group"><input type="tel" id="phone" name="phone" placeholder=" " required pattern="[0-9]{10}" title="Please enter a 10-digit phone number." maxlength="10"><label for="phone">10-Digit Phone Number</label></div>
+                    <div class="form-group"><input type="text" id="city" name="city" placeholder=" " required><label for="city">City</label></div>
+                    <div class="form-group select-wrapper"><label class="static-label">Country</label><select id="country" name="country" required></select></div>
+                    <div class="form-group select-wrapper"><label class="static-label">Age Group</label><select id="ageGroup" name="age_group" required><option value="" disabled selected>Select an option</option><option>Under 18</option><option>18–24</option><option>25–34</option><option>35–44</option><option>45+</option></select></div>
+                    <div class="navigation-buttons" style="justify-content: flex-end;"><button type="button" class="nav-btn next-btn" onclick="nextSection(1)">Next Step</button></div>
+                </div>
+
+                <!-- Section 2: Education & Program Interest -->
+                <div class="form-section" id="section-2">
+                    <legend>Academic & Program Interest</legend>
+                    <div class="form-group select-wrapper"><label class="static-label">Highest Education Level</label><select id="educationLevel" name="education_level" required><option value="" disabled selected>Select an option</option><option>High School</option><option>Diploma</option><option>Bachelor’s Degree</option><option>Master’s Degree</option><option>Doctorate / PhD</option><option>Other</option></select></div>
+                    <div class="form-group"><span class="multi-select-label">Field(s) of Interest</span><div class="multi-select-container" id="fieldsOfInterest" required></div></div>
+                    <div class="navigation-buttons"><button type="button" class="nav-btn prev-btn" onclick="prevSection(2)">Back</button><button type="button" class="nav-btn next-btn" onclick="nextSection(2)">Next Step</button></div>
+                </div>
+
+                <!-- Section 3: University Preference -->
+                <div class="form-section" id="section-3">
+                    <legend>University Preference</legend>
+                    <div class="form-group"><span class="multi-select-label">Preferred University / Provider</span><div class="multi-select-container" id="preferredUniversities" required></div></div>
+                    <div class="navigation-buttons"><button type="button" class="nav-btn prev-btn" onclick="prevSection(3)">Back</button><button type="button" class="nav-btn next-btn" onclick="nextSection(3)">Next Step</button></div>
+                </div>
+
+                <!-- Section 4: Start Plan & Referral -->
+                <div class="form-section" id="section-4">
+                    <legend>Start Plan</legend>
+                    <div class="form-group select-wrapper"><label class="static-label">When would you like to start?</label><select id="startDate" name="start_date" required><option value="" disabled selected>Select a timeframe</option><option>Immediately</option><option>Within 1 month</option><option>Within 3 months</option><option>Not Sure</option></select></div>
+                    <div class="form-group select-wrapper"><label class="static-label">Were you referred?</label><select id="referred" name="referred" onchange="toggleReferralField(this.value)" required><option value="No" selected>No</option><option value="Yes">Yes</option></select></div>
+                    
+                    <div id="referrerDetails" style="display:none;">
+                        <div class="form-group">
+                            <input type="text" id="referrerName" name="referrer_name" placeholder=" ">
+                            <label for="referrerName">Referrer Name</label>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" id="referrerEmail" name="referrer_email" placeholder=" ">
+                            <label for="referrerEmail">Referrer Email</label>
+                        </div>
+                        <!-- *** START: MODIFIED REFERRER CONTACT INPUT *** -->
+                        <div class="form-group">
+                            <input type="tel" id="referrerContact" name="referrer_contact_number" placeholder=" " pattern="[0-9]{10}" title="Please enter a 10-digit phone number." maxlength="10">
+                            <label for="referrerContact">Referrer Contact Number</label>
+                        </div>
+                        <!-- *** END: MODIFIED REFERRER CONTACT INPUT *** -->
+                    </div>
+
+                    <div class="navigation-buttons"><button type="button" class="nav-btn prev-btn" onclick="prevSection(4)">Back</button><button type="button" class="nav-btn next-btn" onclick="nextSection(4)">Next Step</button></div>
+                </div>
+                
+                <!-- Section 5: Final Details -->
+                <div class="form-section" id="section-5">
+                    <legend>Final Details</legend>
+                    <div class="form-group select-wrapper"><label class="static-label">How did you hear about us?</label><select id="howHeard" name="how_heard" required><option value="" disabled selected>Select an option</option><option>Social Media</option><option>Google</option><option>Email</option><option>Referral</option><option>Advertisement</option><option>Other</option></select></div>
+                    <div class="form-group"><textarea id="comments" name="comments" rows="4" placeholder=" " required></textarea><label for="comments">Any questions or comments?</label></div>
+                    <div class="form-group" style="display:flex; align-items:center;"><input type="checkbox" id="consent" name="consent" required style="width:auto; height:auto; margin-right:10px;"><label for="consent" style="position:relative; top:auto; left:auto; background:none; padding:0; font-size: 0.9em;">I agree to be contacted about courses and updates.</label></div>
+                    <div class="navigation-buttons"><button type="button" class="nav-btn prev-btn" onclick="prevSection(5)">Back</button><button type="submit" class="nav-btn submit-btn">Submit Application</button></div>
+                </div>
+
+            </form>
+            <div id="thankYouMessage"><div class="icon"><i class="fa-solid fa-check-circle"></i></div><h2>Thank You!</h2><p>Your application has been received.</p></div>
+        </main>
+    </div>
+
+<script>
+    let currentSection = 1;
+    const totalSections = 5;
+
+    function showSection(sectionNumber) {
+        document.querySelector('.form-section.active')?.classList.remove('active');
+        document.getElementById(`section-${sectionNumber}`)?.classList.add('active');
+        updateProgressBar(sectionNumber);
+    }
+
+    function validateSection(sectionNumber) {
+        const section = document.getElementById(`section-${sectionNumber}`);
+        let isValid = true;
+        
+        section.querySelectorAll('[required]').forEach(el => {
+            if (el.closest('#referrerDetails') && el.closest('#referrerDetails').style.display === 'none') {
+                return;
+            }
+
+            el.classList.remove('is-invalid');
+            let parentWrapper = el.closest('.form-group, .multi-select-container');
+            if(parentWrapper) parentWrapper.querySelector('.multi-select-input')?.classList.remove('is-invalid');
+
+            let isFieldValid = true;
+
+            if (el.type === 'checkbox') {
+                if (!el.checked) isFieldValid = false;
+            } else if (el.tagName === 'SELECT') {
+                if (!el.value) isFieldValid = false;
+            // *** MODIFIED: Added 'referrerContact' to the phone validation logic ***
+            } else if (el.id === 'phone' || el.id === 'referrerContact') {
+                const phonePattern = /^\d{10}$/;
+                if (!phonePattern.test(el.value)) isFieldValid = false;
+            } else if (el.classList.contains('multi-select-container')) {
+                const hiddenInput = el.querySelector('input[type="hidden"]');
+                if (!hiddenInput || !hiddenInput.value) {
+                    isFieldValid = false;
+                    el.querySelector('.multi-select-input').classList.add('is-invalid');
+                }
+            } else {
+                if (!el.value.trim()) isFieldValid = false;
+            }
+
+            if (!isFieldValid) {
+                isValid = false;
+                el.classList.add('is-invalid');
+            }
+        });
+        return isValid;
+    }
+
+    function nextSection(current) { if (validateSection(current) && current < totalSections) showSection(++currentSection); }
+    function prevSection(current) { if (current > 1) showSection(--currentSection); }
+
+    function updateProgressBar(sectionNumber) {
+        document.querySelectorAll('.progress-steps li').forEach(item => {
+            item.classList.remove('active');
+            if (item.dataset.step == sectionNumber) item.classList.add('active');
+        });
+    }
+
+    function toggleReferralField(value) {
+        const fieldContainer = document.getElementById('referrerDetails');
+        const inputs = fieldContainer.querySelectorAll('input');
+        const isYes = value === 'Yes';
+        
+        fieldContainer.style.display = isYes ? 'block' : 'none';
+        inputs.forEach(input => {
+            input.required = isYes;
+        });
+    }
+
+    function createMultiSelect(containerId, options, placeholder) {
+        const container = document.getElementById(containerId);
+        let selectedValues = [];
+        
+        const inputName = containerId.replace(/([A-Z])/g, '_$1').toLowerCase();
+
+        container.innerHTML = `
+            <div class="multi-select-input" tabindex="0">
+                <span class="placeholder">${placeholder}</span>
+            </div>
+            <div class="multi-select-dropdown"></div>
+            <input type="hidden" name="${inputName}" />
+        `;
+
+        const inputEl = container.querySelector('.multi-select-input');
+        const dropdown = container.querySelector('.multi-select-dropdown');
+        const hiddenInput = container.querySelector('input[type="hidden"]');
+        const placeholderEl = container.querySelector('.placeholder');
+
+        options.forEach(option => {
+            const item = document.createElement('div');
+            item.className = 'item';
+            item.dataset.value = option;
+            item.textContent = option;
+            dropdown.appendChild(item);
+        });
+
+        function updateTags() {
+            inputEl.querySelectorAll('.tag').forEach(tag => tag.remove());
+            selectedValues.forEach(value => {
+                const tag = document.createElement('div');
+                tag.className = 'tag';
+                tag.innerHTML = `<span>${value}</span><i class="remove-tag fa-solid fa-xmark"></i>`;
+                inputEl.appendChild(tag);
+                
+                tag.querySelector('.remove-tag').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectedValues = selectedValues.filter(v => v !== value);
+                    updateTags();
+                    updateDropdown();
+                });
+            });
+            
+            placeholderEl.style.display = selectedValues.length > 0 ? 'none' : 'block';
+            hiddenInput.value = selectedValues.join(', ');
+        }
+
+        function updateDropdown() {
+            dropdown.querySelectorAll('.item').forEach(item => {
+                item.classList.toggle('selected', selectedValues.includes(item.dataset.value));
+            });
+        }
+        
+        inputEl.addEventListener('click', () => dropdown.classList.toggle('active'));
+
+        dropdown.addEventListener('click', (e) => {
+            if (e.target.classList.contains('item')) {
+                const value = e.target.dataset.value;
+                if (selectedValues.includes(value)) {
+                    selectedValues = selectedValues.filter(v => v !== value);
+                } else {
+                    selectedValues.push(value);
+                }
+                updateTags();
+                updateDropdown();
+            }
+        });
+        
+        document.addEventListener('click', (e) => {
+            if (!container.contains(e.target)) dropdown.classList.remove('active');
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const countries = ["USA", "Canada", "UK", "Australia", "India", "Germany", "France", "Japan", "Brazil", "South Africa", "Nigeria", "Singapore", "UAE"];
+        document.getElementById('country').innerHTML = '<option value="" disabled selected>Select a country</option>' + countries.map(c => `<option>${c}</option>`).join('');
+        
+        createMultiSelect('fieldsOfInterest', ["Business", "Computer Science", "Data Science", "AI/ML", "Healthcare", "Arts & Humanities", "Engineering", "Other"], "Select one or more fields...");
+        createMultiSelect('preferredUniversities', ["Amity University", "CU", "MUJ", "Sharda University", "SMU", "IIITD", "IIT Patna – Certificate", "Jain University"], "Select one or more universities...");
+        
+        const form = document.getElementById('multiStepForm');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (validateSection(totalSections)) {
+                const submitBtn = form.querySelector('.submit-btn');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+
+                const webAppUrl = "https://script.google.com/macros/s/AKfycbynSCQ_u4ZV6bD4DQ1-jFeg53l8yjs9_ChRz9-vur7KzOxYDFG91SXX084fhsz7d-L1/exec";
+                const formData = new FormData(form);
+
+                fetch(webAppUrl, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Google Script Response:', data);
+
+                    if (data.result === 'success') {
+                        form.style.display = 'none';
+                        document.getElementById('thankYouMessage').style.display = 'block';
+                    } else {
+                        console.error('Error from Google Apps Script:', data.error);
+                        alert('An error occurred. Please try again.');
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Submit Application';
+                    }
+                })
+                .catch(error => {
+                    console.error('Fetch Error:', error);
+                    alert('A network error occurred. Please check your connection and try again.');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Application';
+                });
+            }
+        });
+
+        showSection(currentSection);
+    });
+</script>
+
+</body>
+</html>
